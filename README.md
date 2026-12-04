@@ -1,6 +1,5 @@
 # grupo20-transportadora-api
 
-
 Exemplos de Requisição e Resposta (JSON)
 Nota: Os caminhos finais das rotas serão confirmados após a integração das views/urls.
 
@@ -44,3 +43,14 @@ Resposta esperada (201 Created):
    "criado_em": "2026-12-04T17:00:00-03:00"
    }
    ]
+3. 
+
+Markdown
+
+## Como rodar os testes
+
+Com o ambiente virtual ativo, execute:
+
+```bash
+python manage.py test
+```
