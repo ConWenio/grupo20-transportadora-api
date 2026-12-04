@@ -43,9 +43,6 @@ Resposta esperada (201 Created):
    "criado_em": "2026-12-04T17:00:00-03:00"
    }
    ]
-3. 
-
-Markdown
 
 ## Como rodar os testes
 
