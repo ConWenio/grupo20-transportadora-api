@@ -22,6 +22,10 @@ class EntregaAPITestCase(TestCase):
         self.assertEqual(Entrega.objects.count(), 1)
         self.assertEqual(self.entrega.status, "postado")
 
+    def test_status_padrao_e_previsao_entrega(self):
+        self.assertEqual(self.entrega.status, "postado")
+        self.assertEqual(self.entrega.previsao_entrega, date(2026, 12, 15))
+
     # TODO: Preencher os testes de rota assim que views/urls estiverem prontas:
     # - GET listagem -> 200
     # - POST criação -> 201
