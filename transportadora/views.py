@@ -25,26 +25,15 @@ class EntregaViewSet(viewsets.ModelViewSet):
 
         return queryset
 
-    # ------------------------------------------------------------------
     # POST /api/entregas/{id}/atualizar_status/
-    # ------------------------------------------------------------------
     @action(detail=True, methods=['post'])
     def atualizar_status(self, request, pk=None):
-        """
-        Muda o status de uma entrega respeitando o fluxo definido em regras.py.
+        #muda o status de uma entrega respeitando o fluxo definido em regras.py.
 
-        Body: {"status": "<novo_status>"}
-
-        200: transição válida, devolve a entrega atualizada
-        400: status ausente, inexistente ou fora da ordem
-        404: entrega não encontrada (feito pelo get_object)
-        409: a entrega já está finalizada (entregue/devolvido)
-        """
         entrega = self.get_object()
         novo_status = request.data.get('status')
         status_validos = [valor for valor, _rotulo in Entrega.STATUS_CHOICES]
 
-        # 1) O body precisa trazer um status que exista nas choices do model.
         if not novo_status:
             return Response(
                 {'detail': 'Informe o novo status no campo "status".',
@@ -58,7 +47,6 @@ class EntregaViewSet(viewsets.ModelViewSet):
                 status=http_status.HTTP_400_BAD_REQUEST,
             )
 
-        # 2) Entrega finalizada não pode mais mudar: conflito com o estado atual.
         if esta_finalizada(entrega.status):
             return Response(
                 {'detail': f'A entrega já está finalizada com status "{entrega.status}" '
@@ -67,7 +55,6 @@ class EntregaViewSet(viewsets.ModelViewSet):
                 status=http_status.HTTP_409_CONFLICT,
             )
 
-        # 3) A mudança precisa seguir a ordem (não pode pular nem repetir etapa).
         if not transicao_valida(entrega.status, novo_status):
             permitidas = TRANSICOES_PERMITIDAS[entrega.status]
             return Response(
@@ -83,22 +70,12 @@ class EntregaViewSet(viewsets.ModelViewSet):
         entrega.save(update_fields=['status'])
         return Response(self.get_serializer(entrega).data, status=http_status.HTTP_200_OK)
 
-    # ------------------------------------------------------------------
     # GET /api/entregas/resumo/
-    # ------------------------------------------------------------------
     @action(detail=False, methods=['get'])
     def resumo(self, request):
-        """
-        Estatísticas das entregas, calculadas pelo banco em UMA consulta.
-
-        Respeita os mesmos filtros da listagem (?status= e ?cidade_destino=),
-        porque parte do mesmo queryset do get_queryset.
-        """
         queryset = self.filter_queryset(self.get_queryset())
         hoje = timezone.localdate()
 
-        # Um Count condicional por status (Count com filter=Q(...)).
-        # Assim todos os status aparecem, inclusive os que têm 0.
         contagens_por_status = {
             f'status_{valor}': Count('id', filter=Q(status=valor))
             for valor, _rotulo in Entrega.STATUS_CHOICES
@@ -108,7 +85,6 @@ class EntregaViewSet(viewsets.ModelViewSet):
             total=Count('id'),
             soma_valor_frete=Sum('valor_frete'),
             media_peso_kg=Avg('peso_kg'),
-            # Atrasada = previsão já passou e a entrega ainda não foi finalizada.
             atrasadas=Count(
                 'id',
                 filter=Q(previsao_entrega__lt=hoje) & ~Q(status__in=STATUS_FINALIZADOS),
@@ -125,7 +101,6 @@ class EntregaViewSet(viewsets.ModelViewSet):
         return Response({
             'total': dados['total'],
             'por_status': por_status,
-            # Sum/Avg retornam None quando não há entregas: devolvemos 0.
             'soma_valor_frete': round(float(soma_frete), 2) if soma_frete is not None else 0,
             'media_peso_kg': round(float(media_peso), 2) if media_peso is not None else 0,
             'atrasadas': dados['atrasadas'],
