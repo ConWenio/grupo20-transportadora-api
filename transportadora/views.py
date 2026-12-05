@@ -4,26 +4,32 @@ from rest_framework import status as http_status
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Entrega
 from .regras import STATUS_FINALIZADOS, TRANSICOES_PERMITIDAS, esta_finalizada, transicao_valida
 from .serializers import EntregaSerializer
 
 
+def filtrar_entregas(query_params):
+    # Aplica os filtros ?status= e ?cidade_destino= (usado na listagem e no resumo).
+    queryset = Entrega.objects.all()
+    status = query_params.get('status')
+    cidade_destino = query_params.get('cidade_destino')
+
+    if status:
+        queryset = queryset.filter(status=status)
+    if cidade_destino:
+        queryset = queryset.filter(cidade_destino__icontains=cidade_destino)
+
+    return queryset
+
+
 class EntregaViewSet(viewsets.ModelViewSet):
     serializer_class = EntregaSerializer
 
     def get_queryset(self):
-        queryset = Entrega.objects.all()
-        status = self.request.query_params.get('status')
-        cidade_destino = self.request.query_params.get('cidade_destino')
-
-        if status:
-            queryset = queryset.filter(status=status)
-        if cidade_destino:
-            queryset = queryset.filter(cidade_destino__icontains=cidade_destino)
-
-        return queryset
+        return filtrar_entregas(self.request.query_params)
 
     # POST /api/entregas/{id}/atualizar_status/
     @action(detail=True, methods=['post'])
@@ -70,10 +76,14 @@ class EntregaViewSet(viewsets.ModelViewSet):
         entrega.save(update_fields=['status'])
         return Response(self.get_serializer(entrega).data, status=http_status.HTTP_200_OK)
 
+
+class EntregaResumoView(APIView):
     # GET /api/entregas/resumo/
-    @action(detail=False, methods=['get'])
-    def resumo(self, request):
-        queryset = self.filter_queryset(self.get_queryset())
+    # Rota auxiliar escrita com APIView (a principal usa ModelViewSet + DefaultRouter).
+    # Só define get(): outros verbos (POST, PUT, DELETE...) recebem 405 automaticamente.
+
+    def get(self, request):
+        queryset = filtrar_entregas(request.query_params)
         hoje = timezone.localdate()
 
         contagens_por_status = {
