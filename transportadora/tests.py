@@ -23,12 +23,18 @@ class EntregaAPITestCase(TestCase):
         self.assertEqual(self.entrega.status, "postado")
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 676f054 (test: adiciona validacao de status inicial e previsao de entrega)
     def test_status_padrao_e_previsao_entrega(self):
         self.assertEqual(self.entrega.status, "postado")
         self.assertEqual(self.entrega.previsao_entrega, date(2026, 12, 15))
 
+<<<<<<< HEAD
 =======
 >>>>>>> 1ce92f2 (docs: adiciona exemplos JSON de requisicao e resposta no README)
+=======
+>>>>>>> 676f054 (test: adiciona validacao de status inicial e previsao de entrega)
     # TODO: Preencher os testes de rota assim que views/urls estiverem prontas:
     # - GET listagem -> 200
     # - POST criação -> 201
