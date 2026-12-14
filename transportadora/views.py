@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Avg, Count, Q, Sum
 from django.utils import timezone
 from rest_framework import status as http_status
@@ -6,7 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Entrega
+from .models import Entrega, HistoricoStatus
 from .regras import STATUS_FINALIZADOS, TRANSICOES_PERMITIDAS, esta_finalizada, transicao_valida
 from .serializers import EntregaSerializer
 
@@ -53,6 +54,13 @@ class EntregaViewSet(viewsets.ModelViewSet):
                 status=http_status.HTTP_400_BAD_REQUEST,
             )
 
+        observacao = request.data.get('observacao', '')
+        if not isinstance(observacao, str) or len(observacao) > 200:
+            return Response(
+                {'observacao': ['A observação deve ser um texto de até 200 caracteres.']},
+                status=http_status.HTTP_400_BAD_REQUEST,
+            )
+
         if esta_finalizada(entrega.status):
             return Response(
                 {'detail': f'A entrega já está finalizada com status "{entrega.status}" '
@@ -72,8 +80,16 @@ class EntregaViewSet(viewsets.ModelViewSet):
                 status=http_status.HTTP_400_BAD_REQUEST,
             )
 
-        entrega.status = novo_status
-        entrega.save(update_fields=['status'])
+        status_anterior = entrega.status
+        with transaction.atomic():
+            entrega.status = novo_status
+            entrega.save(update_fields=['status'])
+            HistoricoStatus.objects.create(
+                entrega=entrega,
+                status_anterior=status_anterior,
+                status_novo=novo_status,
+                observacao=observacao,
+            )
         return Response(self.get_serializer(entrega).data, status=http_status.HTTP_200_OK)
 
 

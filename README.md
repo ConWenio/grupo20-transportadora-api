@@ -66,7 +66,7 @@ A API fica disponível em `http://127.0.0.1:8000/api/`. Pelo navegador, o DRF mo
 | `transportadora/regras.py` | Fluxo de status permitido |
 | `transportadora/views.py` | `EntregaViewSet` (CRUD, filtros, `atualizar_status` e `resumo`) |
 | `transportadora/urls.py` | Registro das rotas com o `DefaultRouter` |
-| `transportadora/admin.py` | Registro dos quatro modelos no painel admin |
+| `transportadora/admin.py` | Registro dos modelos no painel admin |
 | `transportadora/tests.py` | Testes automatizados |
 
 ## Modelo `Entrega`
@@ -83,7 +83,8 @@ A API fica disponível em `http://127.0.0.1:8000/api/`. Pelo navegador, o DRF mo
 | `previsao_entrega` | data (`AAAA-MM-DD`) | Obrigatório |
 | `criado_em` | data e hora | Preenchido automaticamente |
 | `cliente` | chave estrangeira | Opcional; protege o cliente enquanto houver entregas associadas |
-| `motorista` | chave estrangeira | Opcional; protege o motorista enquanto houver entregas associadas |
+| `motorista` | chave estrangeira | Opcional; ao remover o motorista, limpa a referência e preserva a entrega |
+| `rota` | chave estrangeira | Obrigatória; impede remover uma rota usada por entregas |
 | `veiculo` | chave estrangeira | Opcional; ao remover o veículo, preserva a entrega e limpa a referência |
 
 A listagem vem ordenada da entrega mais recente para a mais antiga.
@@ -95,8 +96,10 @@ A listagem vem ordenada da entrega mais recente para a mais antiga.
 ```mermaid
 erDiagram
     CLIENTE o|--o{ ENTREGA : atende
-    MOTORISTA o|--o{ ENTREGA : transporta
+    MOTORISTA o|--o{ ENTREGA : conduz
+    ROTA ||--o{ ENTREGA : define
     VEICULO o|--o{ ENTREGA : utilizado_em
+    ENTREGA ||--o{ HISTORICOSTATUS : registra
 
     CLIENTE {
         int id PK
@@ -110,11 +113,16 @@ erDiagram
     MOTORISTA {
         int id PK
         string nome
-        string cpf UK
         string cnh UK
-        string telefone
+        string categoria_cnh
         boolean ativo
-        datetime criado_em
+    }
+    ROTA {
+        int id PK
+        string nome
+        string cidade_origem
+        string cidade_destino
+        decimal distancia_km
     }
     VEICULO {
         int id PK
@@ -137,7 +145,16 @@ erDiagram
         datetime criado_em
         int cliente_id FK
         int motorista_id FK
+        int rota_id FK
         int veiculo_id FK
+    }
+    HISTORICOSTATUS {
+        int id PK
+        string status_anterior
+        string status_novo
+        datetime data_hora
+        string observacao
+        int entrega_id FK
     }
 ```
 
@@ -146,16 +163,20 @@ erDiagram
 | Entidade | Campos próprios | Campos únicos |
 | --- | --- | --- |
 | `Cliente` | `nome`, `cpf_cnpj`, `email`, `telefone`, `cidade`, `criado_em` | `cpf_cnpj`, `email` |
-| `Motorista` | `nome`, `cpf`, `cnh`, `telefone`, `ativo`, `criado_em` | `cpf`, `cnh` |
+| `Motorista` | `nome`, `cnh` (11 caracteres), `categoria_cnh` (`B`, `C`, `D` ou `E`), `ativo` | `cnh` |
+| `Rota` | `nome`, `cidade_origem`, `cidade_destino`, `distancia_km` (`Decimal(7,1)`) | — |
+| `HistoricoStatus` | `status_anterior`, `status_novo`, `data_hora` (automático), `observacao` (opcional) | — |
 | `Veiculo` | `placa`, `modelo`, `marca`, `ano`, `capacidade_kg`, `criado_em` | `placa` |
 
 | Relação | Campo em `Entrega` | `on_delete` | Motivo |
 | --- | --- | --- | --- |
 | Um cliente pode ter várias entregas | `cliente` | `PROTECT` | Evita apagar o cadastro do cliente enquanto houver entregas associadas. |
-| Um motorista pode realizar várias entregas | `motorista` | `PROTECT` | Mantém o histórico e impede apagar um motorista referenciado. |
+| Um motorista pode realizar várias entregas | `motorista` | `SET_NULL` | Preserva a entrega e remove a atribuição quando o motorista é apagado. |
+| Uma rota pode ser usada por várias entregas | `rota` | `PROTECT` | Impede apagar um trajeto ainda referenciado por entregas. |
 | Um veículo pode ser usado em várias entregas | `veiculo` | `SET_NULL` | Preserva o histórico da entrega quando o veículo é removido. |
+| Uma entrega pode ter várias mudanças de status | `HistoricoStatus.entrega` | `CASCADE` | Apaga o histórico junto com a entrega à qual pertence. |
 
-As três entidades novas estão disponíveis no painel `/admin/`. As rotas REST atualmente implementadas continuam sendo as de `Entrega`, descritas na tabela de endpoints abaixo.
+`Motorista`, `Rota` e `HistoricoStatus` estão disponíveis no painel `/admin/`. Cada chamada válida de `atualizar_status` registra o status anterior, o novo status, a data e hora e, opcionalmente, uma observação.
 
 ## Fluxo de status
 
@@ -166,7 +187,7 @@ postado ──► em_transito ──► entregue
 
 - Só é possível avançar uma etapa por vez (não dá para ir de `postado` direto para `entregue`).
 - `entregue` e `devolvido` são status **finalizados**: depois deles, o status não pode mais ser alterado.
-- A mudança de status deve ser feita pela rota `atualizar_status`, que aplica essas regras.
+- A mudança de status deve ser feita pela rota `atualizar_status`, que aplica essas regras e registra cada transição em `HistoricoStatus`.
 
 ## Endpoints
 
@@ -195,7 +216,9 @@ A listagem e o resumo aceitam os filtros abaixo, que podem ser combinados:
 
 ### 1. Cadastrar uma entrega — `POST /api/entregas/`
 
-Requisição (`status` é opcional; se não for enviado, a entrega começa como `postado`):
+Requisição (`rota` é obrigatória; `motorista` é opcional; se `status` não for enviado, começa como `postado`):
+
+Cadastre a rota no painel `/admin/` e use seu ID no campo `rota`.
 
 ```json
 {
@@ -204,7 +227,9 @@ Requisição (`status` é opcional; se não for enviado, a entrega começa como 
   "cidade_destino": "São Luís",
   "peso_kg": "2.50",
   "valor_frete": "35.90",
-  "previsao_entrega": "2026-12-15"
+  "previsao_entrega": "2026-12-15",
+  "motorista": null,
+  "rota": 1
 }
 ```
 
@@ -220,7 +245,11 @@ Resposta `201 Created`:
   "valor_frete": "35.90",
   "status": "postado",
   "previsao_entrega": "2026-12-15",
-  "criado_em": "2026-12-04T17:00:00-03:00"
+  "criado_em": "2026-12-04T17:00:00-03:00",
+  "cliente": null,
+  "motorista": null,
+  "veiculo": null,
+  "rota": 1
 }
 ```
 
@@ -248,7 +277,11 @@ Resposta `200 OK`:
     "valor_frete": "35.90",
     "status": "postado",
     "previsao_entrega": "2026-12-15",
-    "criado_em": "2026-12-04T17:00:00-03:00"
+    "criado_em": "2026-12-04T17:00:00-03:00",
+    "cliente": null,
+    "motorista": null,
+    "veiculo": null,
+    "rota": 1
   }
 ]
 ```
@@ -276,8 +309,10 @@ ID inexistente (em GET, PUT, PATCH, DELETE ou `atualizar_status`): resposta `404
 Requisição:
 
 ```json
-{ "status": "em_transito" }
+{ "status": "em_transito", "observacao": "Saiu para a rota" }
 ```
+
+`observacao` é opcional. Cada transição válida cria um registro em `HistoricoStatus`; status inválido ou transição não permitida não cria histórico.
 
 Resposta `200 OK`: a entrega completa com o novo status.
 
@@ -341,50 +376,6 @@ Resposta `200 OK`:
 - `atrasadas`: entregas com `previsao_entrega` anterior a hoje que ainda não estão `entregue` ou `devolvido`.
 - `data_referencia`: a data de hoje, usada no cálculo de atrasos.
 - Os filtros `status` e `cidade_destino` também valem aqui (ex.: `/api/entregas/resumo/?cidade_destino=teresina`).
-Exemplos de Requisição e Resposta (JSON)
-Nota: Os caminhos finais das rotas serão confirmados após a integração das views/urls.
-
-1. Cadastrar uma nova entrega (POST /api/entregas/)
-   Requisição:
-   {
-   "codigo_rastreio": "TR20260001BR",
-   "destinatario": "Maria Silva",
-   "cidade_destino": "São Luís",
-   "peso_kg": "2.50",
-   "valor_frete": "35.90",
-   "status": "postado",
-   "previsao_entrega": "2026-12-15"
-   }
-
-Resposta esperada (201 Created):
-{
-"id": 1,
-"codigo_rastreio": "TR20260001BR",
-"destinatario": "Maria Silva",
-"cidade_destino": "São Luís",
-"peso_kg": "2.50",
-"valor_frete": "35.90",
-"status": "postado",
-"previsao_entrega": "2026-12-15",
-"criado_em": "2026-12-04T17:00:00-03:00"
-}
-
-2. Listar entregas (GET /api/entregas/)
-   Resposta esperada (200 OK):
-   [
-   {
-   "id": 1,
-   "codigo_rastreio": "TR20260001BR",
-   "destinatario": "Maria Silva",
-   "cidade_destino": "São Luís",
-   "peso_kg": "2.50",
-   "valor_frete": "35.90",
-   "status": "postado",
-   "previsao_entrega": "2026-12-15",
-   "criado_em": "2026-12-04T17:00:00-03:00"
-   }
-   ]
-
 ## Como rodar os testes
 
 Com o ambiente virtual ativo, execute:

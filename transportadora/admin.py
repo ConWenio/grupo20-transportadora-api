@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Cliente, Entrega, Motorista, Veiculo
+from .models import Cliente, Entrega, HistoricoStatus, Motorista, Rota, Veiculo
 
 
 @admin.register(Entrega)
@@ -14,6 +14,8 @@ class EntregaAdmin(admin.ModelAdmin):
         'valor_frete',
         'status',
         'previsao_entrega',
+        'motorista',
+        'rota',
     )
     list_filter = ('status', 'cidade_destino', 'previsao_entrega')
     search_fields = ('codigo_rastreio', 'destinatario', 'cidade_destino')
@@ -28,9 +30,9 @@ class ClienteAdmin(admin.ModelAdmin):
 
 @admin.register(Motorista)
 class MotoristaAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nome', 'cpf', 'cnh', 'telefone', 'ativo', 'criado_em')
-    list_filter = ('ativo', 'criado_em')
-    search_fields = ('nome', 'cpf', 'cnh', 'telefone')
+    list_display = ('id', 'nome', 'cnh', 'categoria_cnh', 'ativo')
+    list_filter = ('categoria_cnh', 'ativo')
+    search_fields = ('nome', 'cnh')
 
 
 @admin.register(Veiculo)
@@ -38,3 +40,24 @@ class VeiculoAdmin(admin.ModelAdmin):
     list_display = ('id', 'placa', 'modelo', 'marca', 'ano', 'capacidade_kg', 'criado_em')
     list_filter = ('marca', 'ano', 'criado_em')
     search_fields = ('placa', 'modelo', 'marca')
+
+
+@admin.register(Rota)
+class RotaAdmin(admin.ModelAdmin):
+    list_display = ('id', 'nome', 'cidade_origem', 'cidade_destino', 'distancia_km')
+    list_filter = ('cidade_origem', 'cidade_destino')
+    search_fields = ('nome', 'cidade_origem', 'cidade_destino')
+
+
+@admin.register(HistoricoStatus)
+class HistoricoStatusAdmin(admin.ModelAdmin):
+    list_display = ('id', 'entrega', 'status_anterior', 'status_novo', 'data_hora')
+    list_filter = ('status_anterior', 'status_novo', 'data_hora')
+    search_fields = ('entrega__codigo_rastreio', 'observacao')
+    readonly_fields = ('entrega', 'status_anterior', 'status_novo', 'data_hora', 'observacao')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

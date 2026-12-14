@@ -15,6 +15,10 @@ class EntregaSerializer(serializers.ModelSerializer):
             'status',
             'previsao_entrega',
             'criado_em',
+            'cliente',
+            'motorista',
+            'veiculo',
+            'rota',
         ]
         read_only_fields = ['id', 'criado_em']
         # A unicidade do código é verificada em validate_codigo_rastreio,

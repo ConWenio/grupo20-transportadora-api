@@ -7,8 +7,19 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Entrega
+from .models import Entrega, Rota
 from .regras import esta_finalizada, transicao_valida
+
+
+def criar_rota(**kwargs):
+    dados = {
+        'nome': 'Rota São Luís - Teresina',
+        'cidade_origem': 'São Luís',
+        'cidade_destino': 'Teresina',
+        'distancia_km': Decimal('450.0'),
+    }
+    dados.update(kwargs)
+    return Rota.objects.create(**dados)
 
 
 def criar_entrega(**kwargs):
@@ -21,11 +32,13 @@ def criar_entrega(**kwargs):
         'valor_frete': Decimal('35.90'),
         'previsao_entrega': timezone.localdate() + timedelta(days=10),
     }
+    if 'rota' not in kwargs:
+        dados['rota'] = criar_rota()
     dados.update(kwargs)
     return Entrega.objects.create(**dados)
 
 
-def payload_valido(**kwargs):
+def payload_valido(rota_id=None, **kwargs):
     """Corpo JSON válido para criar uma entrega pela API."""
     dados = {
         'codigo_rastreio': 'TR20260099BR',
@@ -35,6 +48,8 @@ def payload_valido(**kwargs):
         'valor_frete': '42.00',
         'previsao_entrega': str(timezone.localdate() + timedelta(days=5)),
     }
+    if rota_id is not None:
+        dados['rota'] = rota_id
     dados.update(kwargs)
     return dados
 
@@ -93,6 +108,7 @@ class RegrasStatusTests(SimpleTestCase):
 # ---------------------------------------------------------------------------
 class EntregaCrudTests(APITestCase):
     def setUp(self):
+        self.rota = criar_rota()
         self.entrega = criar_entrega()
         self.url_lista = reverse('entrega-list')
         self.url_detalhe = reverse('entrega-detail', args=[self.entrega.id])
@@ -104,7 +120,9 @@ class EntregaCrudTests(APITestCase):
         self.assertEqual(resposta.data[0]['codigo_rastreio'], 'TR20260001BR')
 
     def test_criar_entrega(self):
-        resposta = self.client.post(self.url_lista, payload_valido(), format='json')
+        resposta = self.client.post(
+            self.url_lista, payload_valido(rota_id=self.rota.id), format='json'
+        )
         self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Entrega.objects.count(), 2)
         self.assertEqual(resposta.data['status'], 'postado')
@@ -117,7 +135,11 @@ class EntregaCrudTests(APITestCase):
         self.assertEqual(resposta.data['id'], self.entrega.id)
 
     def test_atualizar_entrega_put(self):
-        dados = payload_valido(codigo_rastreio='TR20260001BR', destinatario='Maria S. Lima')
+        dados = payload_valido(
+            rota_id=self.rota.id,
+            codigo_rastreio='TR20260001BR',
+            destinatario='Maria S. Lima',
+        )
         resposta = self.client.put(self.url_detalhe, dados, format='json')
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.entrega.refresh_from_db()
@@ -144,7 +166,9 @@ class EntregaCrudTests(APITestCase):
 
     def test_codigo_rastreio_duplicado_retorna_400(self):
         resposta = self.client.post(
-            self.url_lista, payload_valido(codigo_rastreio='TR20260001BR'), format='json'
+            self.url_lista,
+            payload_valido(rota_id=self.rota.id, codigo_rastreio='TR20260001BR'),
+            format='json',
         )
         self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('codigo_rastreio', resposta.data)
@@ -153,7 +177,7 @@ class EntregaCrudTests(APITestCase):
         resposta = self.client.post(self.url_lista, {}, format='json')
         self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
         for campo in ['codigo_rastreio', 'destinatario', 'cidade_destino',
-                      'peso_kg', 'valor_frete', 'previsao_entrega']:
+                      'peso_kg', 'valor_frete', 'previsao_entrega', 'rota']:
             self.assertIn(campo, resposta.data)
 
 
@@ -163,9 +187,11 @@ class EntregaCrudTests(APITestCase):
 class EntregaValidacaoTests(APITestCase):
     def setUp(self):
         self.url_lista = reverse('entrega-list')
+        self.rota = criar_rota()
 
     def postar(self, **kwargs):
-        return self.client.post(self.url_lista, payload_valido(**kwargs), format='json')
+        dados = payload_valido(rota_id=self.rota.id, **kwargs)
+        return self.client.post(self.url_lista, dados, format='json')
 
     def test_peso_zero_retorna_400(self):
         resposta = self.postar(peso_kg='0')

@@ -17,18 +17,36 @@ class Cliente(models.Model):
 
 
 class Motorista(models.Model):
-    nome = models.CharField(max_length=150)
-    cpf = models.CharField(max_length=14, unique=True)
-    cnh = models.CharField(max_length=20, unique=True)
-    telefone = models.CharField(max_length=20)
+    CATEGORIAS_CNH = [
+        ('B', 'B'),
+        ('C', 'C'),
+        ('D', 'D'),
+        ('E', 'E'),
+    ]
+
+    nome = models.CharField(max_length=120)
+    cnh = models.CharField(max_length=11, unique=True)
+    categoria_cnh = models.CharField(max_length=1, choices=CATEGORIAS_CNH)
     ativo = models.BooleanField(default=True)
-    criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['nome']
 
     def __str__(self):
-        return f'{self.nome} - CNH {self.cnh}'
+        return f'{self.nome} - CNH {self.cnh} ({self.categoria_cnh})'
+
+
+class Rota(models.Model):
+    nome = models.CharField(max_length=100)
+    cidade_origem = models.CharField(max_length=80)
+    cidade_destino = models.CharField(max_length=80)
+    distancia_km = models.DecimalField(max_digits=7, decimal_places=1)
+
+    class Meta:
+        ordering = ['nome']
+
+    def __str__(self):
+        return f'{self.nome}: {self.cidade_origem} - {self.cidade_destino}'
 
 
 class Veiculo(models.Model):
@@ -75,10 +93,15 @@ class Entrega(models.Model):
     )
     motorista = models.ForeignKey(
         Motorista,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
         related_name='entregas',
         null=True,
         blank=True,
+    )
+    rota = models.ForeignKey(
+        Rota,
+        on_delete=models.PROTECT,
+        related_name='entregas',
     )
     veiculo = models.ForeignKey(
         Veiculo,
@@ -93,3 +116,21 @@ class Entrega(models.Model):
 
     def __str__(self):
         return f'{self.codigo_rastreio} - {self.destinatario} ({self.status})'
+
+
+class HistoricoStatus(models.Model):
+    entrega = models.ForeignKey(
+        Entrega,
+        on_delete=models.CASCADE,
+        related_name='historico_status',
+    )
+    status_anterior = models.CharField(max_length=20)
+    status_novo = models.CharField(max_length=20)
+    data_hora = models.DateTimeField(auto_now_add=True)
+    observacao = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ['-data_hora']
+
+    def __str__(self):
+        return f'{self.entrega.codigo_rastreio}: {self.status_anterior} -> {self.status_novo}'
