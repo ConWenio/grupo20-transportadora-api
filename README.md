@@ -5,9 +5,10 @@ API REST para cadastro e acompanhamento de entregas de uma transportadora. Ela p
 ## Tecnologias
 
 - Python 3
-- Django 6.1
+- Django 5.2
 - Django REST Framework 3.18
-- SQLite (banco padrão do Django)
+- MySQL 8.0 em Docker Compose
+- Charset `utf8mb4`
 
 As versões exatas estão em [`requirements.txt`](requirements.txt).
 
@@ -18,25 +19,37 @@ As versões exatas estão em [`requirements.txt`](requirements.txt).
 git clone <url-do-repositorio>
 cd grupo20-transportadora-api
 
-# 2. Criar e ativar o ambiente virtual
+# 2. Criar o arquivo de ambiente a partir do exemplo e trocar os placeholders
+# Windows PowerShell:
+Copy-Item .env.example .env
+# Linux/macOS:
+cp .env.example .env
+
+# 3. Subir o banco MySQL em Docker e aguardar status healthy
+docker compose up -d db
+docker compose ps
+
+# 4. Criar e ativar o ambiente virtual
 python -m venv venv
 # Windows:
 venv\Scripts\activate
 # Linux/macOS:
 source venv/bin/activate
 
-# 3. Instalar as dependências
+# 5. Instalar as dependências
 pip install -r requirements.txt
 
-# 4. Criar as tabelas do banco
+# 6. Criar as tabelas do banco
 python manage.py migrate
 
-# 5. (Opcional) Criar um usuário para acessar o painel /admin/
+# 7. Criar um usuário para acessar o painel /admin/
 python manage.py createsuperuser
 
-# 6. Subir o servidor
+# 8. Subir o servidor
 python manage.py runserver
 ```
+
+O arquivo `.env.example` contém apenas valores de exemplo. Configure valores próprios em `.env`, que não deve ser enviado ao Git. O usuário da aplicação (`DB_USER`) é separado do usuário root do MySQL.
 
 A API fica disponível em `http://127.0.0.1:8000/api/`. Pelo navegador, o DRF mostra uma interface navegável onde é possível testar as rotas.
 
@@ -44,14 +57,16 @@ A API fica disponível em `http://127.0.0.1:8000/api/`. Pelo navegador, o DRF mo
 
 | Arquivo | Função |
 | --- | --- |
-| `config/settings.py` | Configurações do Django (apps, banco, idioma `pt-br`, fuso `America/Sao_Paulo`) |
+| `docker-compose.yml` | Serviço MySQL 8.0, volume persistente, charset `utf8mb4` e healthcheck |
+| `.env.example` | Nomes das variáveis necessárias para Docker Compose e Django |
+| `config/settings.py` | Configurações do Django (apps, MySQL, idioma `pt-br`, fuso `America/Sao_Paulo`) |
 | `config/urls.py` | Rotas principais: `/admin/` e `/api/` |
-| `transportadora/models.py` | Modelo `Entrega` |
+| `transportadora/models.py` | Modelos `Entrega`, `Cliente`, `Motorista` e `Veiculo` |
 | `transportadora/serializers.py` | `EntregaSerializer` e as validações dos campos |
 | `transportadora/regras.py` | Fluxo de status permitido |
 | `transportadora/views.py` | `EntregaViewSet` (CRUD, filtros, `atualizar_status` e `resumo`) |
 | `transportadora/urls.py` | Registro das rotas com o `DefaultRouter` |
-| `transportadora/admin.py` | Registro do modelo no painel admin |
+| `transportadora/admin.py` | Registro dos quatro modelos no painel admin |
 | `transportadora/tests.py` | Testes automatizados |
 
 ## Modelo `Entrega`
@@ -67,8 +82,80 @@ A API fica disponível em `http://127.0.0.1:8000/api/`. Pelo navegador, o DRF mo
 | `status` | texto | `postado` (padrão), `em_transito`, `entregue` ou `devolvido` |
 | `previsao_entrega` | data (`AAAA-MM-DD`) | Obrigatório |
 | `criado_em` | data e hora | Preenchido automaticamente |
+| `cliente` | chave estrangeira | Opcional; protege o cliente enquanto houver entregas associadas |
+| `motorista` | chave estrangeira | Opcional; protege o motorista enquanto houver entregas associadas |
+| `veiculo` | chave estrangeira | Opcional; ao remover o veículo, preserva a entrega e limpa a referência |
 
 A listagem vem ordenada da entrega mais recente para a mais antiga.
+
+## Modelagem da Entrega 2
+
+### Diagrama ER
+
+```mermaid
+erDiagram
+    CLIENTE o|--o{ ENTREGA : atende
+    MOTORISTA o|--o{ ENTREGA : transporta
+    VEICULO o|--o{ ENTREGA : utilizado_em
+
+    CLIENTE {
+        int id PK
+        string nome
+        string cpf_cnpj UK
+        string email UK
+        string telefone
+        string cidade
+        datetime criado_em
+    }
+    MOTORISTA {
+        int id PK
+        string nome
+        string cpf UK
+        string cnh UK
+        string telefone
+        boolean ativo
+        datetime criado_em
+    }
+    VEICULO {
+        int id PK
+        string placa UK
+        string modelo
+        string marca
+        int ano
+        decimal capacidade_kg
+        datetime criado_em
+    }
+    ENTREGA {
+        int id PK
+        string codigo_rastreio UK
+        string destinatario
+        string cidade_destino
+        decimal peso_kg
+        decimal valor_frete
+        string status
+        date previsao_entrega
+        datetime criado_em
+        int cliente_id FK
+        int motorista_id FK
+        int veiculo_id FK
+    }
+```
+
+### Entidades e relacionamentos
+
+| Entidade | Campos próprios | Campos únicos |
+| --- | --- | --- |
+| `Cliente` | `nome`, `cpf_cnpj`, `email`, `telefone`, `cidade`, `criado_em` | `cpf_cnpj`, `email` |
+| `Motorista` | `nome`, `cpf`, `cnh`, `telefone`, `ativo`, `criado_em` | `cpf`, `cnh` |
+| `Veiculo` | `placa`, `modelo`, `marca`, `ano`, `capacidade_kg`, `criado_em` | `placa` |
+
+| Relação | Campo em `Entrega` | `on_delete` | Motivo |
+| --- | --- | --- | --- |
+| Um cliente pode ter várias entregas | `cliente` | `PROTECT` | Evita apagar o cadastro do cliente enquanto houver entregas associadas. |
+| Um motorista pode realizar várias entregas | `motorista` | `PROTECT` | Mantém o histórico e impede apagar um motorista referenciado. |
+| Um veículo pode ser usado em várias entregas | `veiculo` | `SET_NULL` | Preserva o histórico da entrega quando o veículo é removido. |
+
+As três entidades novas estão disponíveis no painel `/admin/`. As rotas REST atualmente implementadas continuam sendo as de `Entrega`, descritas na tabela de endpoints abaixo.
 
 ## Fluxo de status
 
