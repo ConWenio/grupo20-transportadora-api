@@ -321,3 +321,7 @@ Os testes ficam em `transportadora/tests.py` e cobrem:
 - **Filtros:** por status, por cidade (parcial e sem diferenciar maiúsculas) e combinados.
 - **atualizar_status:** transições válidas (200), pular etapa, status ausente ou inexistente (400), entrega finalizada (409) e ID inexistente (404).
 - **resumo:** base vazia, totais, contagem por status, soma do frete, média de peso, atrasadas e uso de filtros.
+
+## Entrega 2:
+### Conexão Dbeaver com Mysql
+![conexao_dbeaver](docs/conexao_dbeaver.png)
