@@ -362,3 +362,16 @@ class ResumoTests(APITestCase):
         criar_entrega(codigo_rastreio='RES00011', cidade_destino='São Luís')
         resposta = self.client.get(self.url, {'cidade_destino': 'teresina'})
         self.assertEqual(resposta.data['total'], 1)
+    def test_status_padrao_e_previsao_entrega(self):
+        self.assertEqual(self.entrega.status, "postado")
+        self.assertEqual(self.entrega.previsao_entrega, date(2026, 12, 15))
+
+
+    # TODO: Preencher os testes de rota assim que views/urls estiverem prontas:
+    # - GET listagem -> 200
+    # - POST criação -> 201
+    # - GET filtros (status, cidade_destino) -> 200
+    # - POST atualizar_status válido -> 200
+    # - POST atualizar_status inválido (ex: já entregue/devolvido) -> 409
+    # - GET/DELETE ID inexistente -> 404
+    # - DELETE entrega -> 204
