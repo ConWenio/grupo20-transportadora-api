@@ -51,8 +51,12 @@ class EntregaModelTests(TestCase):
         self.assertEqual(self.entrega.destinatario, 'Maria Silva')
         self.assertIsNotNone(self.entrega.criado_em)
 
-    def test_status_padrao_e_postado(self):
+    def test_status_padrao_e_previsao_entrega(self):
         self.assertEqual(self.entrega.status, 'postado')
+        self.assertEqual(
+            self.entrega.previsao_entrega,
+            timezone.localdate() + timedelta(days=10),
+        )
 
     def test_str(self):
         self.assertEqual(str(self.entrega), 'TR20260001BR - Maria Silva (postado)')
@@ -362,11 +366,6 @@ class ResumoTests(APITestCase):
         criar_entrega(codigo_rastreio='RES00011', cidade_destino='São Luís')
         resposta = self.client.get(self.url, {'cidade_destino': 'teresina'})
         self.assertEqual(resposta.data['total'], 1)
-    def test_status_padrao_e_previsao_entrega(self):
-        self.assertEqual(self.entrega.status, "postado")
-        self.assertEqual(self.entrega.previsao_entrega, date(2026, 12, 15))
-
-
     # TODO: Preencher os testes de rota assim que views/urls estiverem prontas:
     # - GET listagem -> 200
     # - POST criação -> 201

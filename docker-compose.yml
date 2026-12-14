@@ -1,6 +1,6 @@
 services:
   db:
-    image: mysql:8.4
+    image: mysql:8.0
     container_name: mysql_db
     restart: unless-stopped
     environment:
@@ -11,7 +11,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql80_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -19,4 +19,7 @@ services:
       retries: 5
 
 volumes:
+  # New data directory for MySQL 8.0; do not reuse the MySQL 8.4 data directory.
+  mysql80_data:
+  # Retained as a rollback source for the previous MySQL 8.4 database.
   mysql_data:
