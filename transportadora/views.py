@@ -21,7 +21,7 @@ from .serializers import (
 
 
 def filtrar_entregas(query_params):
-    # Aplica os filtros ?status=, ?cidade_destino= e por relacionamentos (FKs).
+    # Aplica filtros de status, cidade de destino e relacionamentos (FKs).
     queryset = Entrega.objects.all()
     status = query_params.get('status')
     cidade_destino = query_params.get('cidade_destino')
@@ -31,11 +31,14 @@ def filtrar_entregas(query_params):
     if cidade_destino:
         queryset = queryset.filter(cidade_destino__icontains=cidade_destino)
 
-    campos_fk = {f.name for f in Entrega._meta.fields if f.is_relation}
-    for campo in ('cliente', 'motorista', 'rota', 'veiculo'):
-        valor_id = query_params.get(campo)
-        if valor_id and campo in campos_fk:
-            queryset = queryset.filter(**{f'{campo}_id': valor_id})
+    # Filtra pelos IDs das relações diretas da Entrega. Valores inválidos
+    # retornam uma lista vazia, em vez de provocar erro no banco.
+    for relacionamento in ('cliente', 'motorista', 'rota', 'veiculo'):
+        valor_id = query_params.get(relacionamento)
+        if valor_id:
+            if not valor_id.isascii() or not valor_id.isdigit():
+                return queryset.none()
+            queryset = queryset.filter(**{f'{relacionamento}_id': valor_id})
 
     return queryset
 
