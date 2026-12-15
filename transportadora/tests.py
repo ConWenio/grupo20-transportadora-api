@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Entrega, Rota
+from .models import Cliente, Entrega, Motorista, Rota, Veiculo
 from .regras import esta_finalizada, transicao_valida
 
 
@@ -270,6 +270,68 @@ class EntregaFiltroTests(APITestCase):
         resposta = self.client.get(self.url_lista, {'status': 'devolvido'})
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.assertEqual(resposta.data, [])
+
+    def test_filtros_por_relacionamentos(self):
+        cliente = Cliente.objects.create(
+            nome='Cliente teste', cpf_cnpj='12345678901', email='cliente@example.com',
+            telefone='98999999999', cidade='Teresina',
+        )
+        motorista = Motorista.objects.create(
+            nome='Motorista teste', cnh='12345678901', categoria_cnh='B',
+        )
+        veiculo = Veiculo.objects.create(
+            placa='ABC1234', modelo='Modelo', marca='Marca', ano=2025,
+            capacidade_kg=Decimal('100.00'),
+        )
+        rota = criar_rota(nome='Rota filtrada')
+        entrega = criar_entrega(
+            codigo_rastreio='REL00001', cliente=cliente, motorista=motorista,
+            veiculo=veiculo, rota=rota,
+        )
+
+        for relacionamento, objeto in (
+            ('cliente', cliente), ('motorista', motorista),
+            ('veiculo', veiculo), ('rota', rota),
+        ):
+            with self.subTest(relacionamento=relacionamento):
+                resposta = self.client.get(self.url_lista, {relacionamento: objeto.pk})
+                self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+                self.assertEqual(self.codigos(resposta), [entrega.codigo_rastreio])
+
+    def test_filtro_por_relacionamento_com_id_invalido_retorna_lista_vazia(self):
+        resposta = self.client.get(self.url_lista, {'motorista': 'invalido'})
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data, [])
+
+
+class ClienteSerializerTests(APITestCase):
+    def test_cpf_cnpj_aceita_somente_11_ou_14_digitos(self):
+        for valor in ('12345678901', '12345678000199'):
+            with self.subTest(valor=valor):
+                resposta = self.client.post(reverse('cliente-list'), {
+                    'nome': 'Cliente teste',
+                    'cpf_cnpj': valor,
+                    'email': f'{valor}@example.com',
+                    'telefone': '98999999999',
+                    'cidade': 'Teresina',
+                }, format='json')
+                self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+
+    def test_cpf_cnpj_com_tamanho_ou_caracteres_invalidos_retorna_400(self):
+        for valor in (
+            '1234567890', '123456789012', '123.456.789-01',
+            '1234567800019a', '１２３４５６７８９０１',
+        ):
+            with self.subTest(valor=valor):
+                resposta = self.client.post(reverse('cliente-list'), {
+                    'nome': 'Cliente teste',
+                    'cpf_cnpj': valor,
+                    'email': f'teste{len(valor)}{valor[-1]}@example.com',
+                    'telefone': '98999999999',
+                    'cidade': 'Teresina',
+                }, format='json')
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('cpf_cnpj', resposta.data)
 
 
 # ---------------------------------------------------------------------------

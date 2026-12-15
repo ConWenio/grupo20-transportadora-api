@@ -16,6 +16,13 @@ class ClienteSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'criado_em']
 
+    def validate_cpf_cnpj(self, value):
+        if not value.isascii() or not value.isdigit() or len(value) not in (11, 14):
+            raise serializers.ValidationError(
+                "CPF deve conter 11 dígitos ou CNPJ deve conter 14 dígitos, somente números."
+            )
+        return value
+
 
 class MotoristaSerializer(serializers.ModelSerializer):
     class Meta:
