@@ -1,0 +1,538 @@
+[
+  {
+    "model": "transportadora.cliente",
+    "pk": 1,
+    "fields": {
+      "nome": "Distribuidora Boa Vista Ltda",
+      "cpf_cnpj": "12.345.678/0001-01",
+      "email": "contato@boavista.example.com",
+      "telefone": "(98) 3000-0001",
+      "cidade": "São Luís",
+      "criado_em": "2026-11-01T09:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.cliente",
+    "pk": 2,
+    "fields": {
+      "nome": "Ana Paula Ribeiro",
+      "cpf_cnpj": "111.222.333-01",
+      "email": "ana.ribeiro@example.com",
+      "telefone": "(86) 90000-0002",
+      "cidade": "Teresina",
+      "criado_em": "2026-11-02T09:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.cliente",
+    "pk": 3,
+    "fields": {
+      "nome": "Farmácia Saúde Norte",
+      "cpf_cnpj": "23.456.789/0001-02",
+      "email": "compras@saudenorte.example.com",
+      "telefone": "(99) 3000-0003",
+      "cidade": "Imperatriz",
+      "criado_em": "2026-11-03T09:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.cliente",
+    "pk": 4,
+    "fields": {
+      "nome": "Carlos Eduardo Lima",
+      "cpf_cnpj": "222.333.444-02",
+      "email": "carlos.lima@example.com",
+      "telefone": "(91) 90000-0004",
+      "cidade": "Belém",
+      "criado_em": "2026-11-04T09:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.cliente",
+    "pk": 5,
+    "fields": {
+      "nome": "Papelaria Ponto Certo",
+      "cpf_cnpj": "34.567.890/0001-03",
+      "email": "vendas@pontocerto.example.com",
+      "telefone": "(85) 3000-0005",
+      "cidade": "Fortaleza",
+      "criado_em": "2026-11-05T09:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.motorista",
+    "pk": 1,
+    "fields": {
+      "nome": "João Batista Souza",
+      "cnh": "10000000001",
+      "categoria_cnh": "E",
+      "ativo": true
+    }
+  },
+  {
+    "model": "transportadora.motorista",
+    "pk": 2,
+    "fields": {
+      "nome": "Marcos Vinícius Rocha",
+      "cnh": "10000000002",
+      "categoria_cnh": "C",
+      "ativo": true
+    }
+  },
+  {
+    "model": "transportadora.motorista",
+    "pk": 3,
+    "fields": {
+      "nome": "Fernanda Alves",
+      "cnh": "10000000003",
+      "categoria_cnh": "D",
+      "ativo": true
+    }
+  },
+  {
+    "model": "transportadora.motorista",
+    "pk": 4,
+    "fields": {
+      "nome": "Roberto Nunes",
+      "cnh": "10000000004",
+      "categoria_cnh": "B",
+      "ativo": false
+    }
+  },
+  {
+    "model": "transportadora.rota",
+    "pk": 1,
+    "fields": {
+      "nome": "Rota MA-PI",
+      "cidade_origem": "São Luís",
+      "cidade_destino": "Teresina",
+      "distancia_km": "446.0"
+    }
+  },
+  {
+    "model": "transportadora.rota",
+    "pk": 2,
+    "fields": {
+      "nome": "Rota Sul do MA",
+      "cidade_origem": "São Luís",
+      "cidade_destino": "Imperatriz",
+      "distancia_km": "629.5"
+    }
+  },
+  {
+    "model": "transportadora.rota",
+    "pk": 3,
+    "fields": {
+      "nome": "Rota MA-PA",
+      "cidade_origem": "São Luís",
+      "cidade_destino": "Belém",
+      "distancia_km": "806.0"
+    }
+  },
+  {
+    "model": "transportadora.rota",
+    "pk": 4,
+    "fields": {
+      "nome": "Rota PI-CE",
+      "cidade_origem": "Teresina",
+      "cidade_destino": "Fortaleza",
+      "distancia_km": "600.0"
+    }
+  },
+  {
+    "model": "transportadora.veiculo",
+    "pk": 1,
+    "fields": {
+      "placa": "TRA1A01",
+      "modelo": "Accelo 1017",
+      "marca": "Mercedes-Benz",
+      "ano": 2021,
+      "capacidade_kg": "5000.00",
+      "criado_em": "2026-10-01T08:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.veiculo",
+    "pk": 2,
+    "fields": {
+      "placa": "TRA2B02",
+      "modelo": "Delivery 11.180",
+      "marca": "Volkswagen",
+      "ano": 2022,
+      "capacidade_kg": "6500.00",
+      "criado_em": "2026-10-02T08:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.veiculo",
+    "pk": 3,
+    "fields": {
+      "placa": "TRA3C03",
+      "modelo": "Fiorino",
+      "marca": "Fiat",
+      "ano": 2020,
+      "capacidade_kg": "650.00",
+      "criado_em": "2026-10-03T08:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.veiculo",
+    "pk": 4,
+    "fields": {
+      "placa": "TRA4D04",
+      "modelo": "Daily 35-150",
+      "marca": "Iveco",
+      "ano": 2019,
+      "capacidade_kg": "1500.00",
+      "criado_em": "2026-10-04T08:00:00-03:00"
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 1,
+    "fields": {
+      "codigo_rastreio": "TR20260001BR",
+      "destinatario": "Maria Silva",
+      "cidade_destino": "Teresina",
+      "peso_kg": "2.50",
+      "valor_frete": "35.90",
+      "status": "postado",
+      "previsao_entrega": "2027-01-20",
+      "criado_em": "2026-11-11T10:00:00-03:00",
+      "cliente": 1,
+      "motorista": null,
+      "rota": 1,
+      "veiculo": null
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 2,
+    "fields": {
+      "codigo_rastreio": "TR20260002BR",
+      "destinatario": "José Pereira",
+      "cidade_destino": "Teresina",
+      "peso_kg": "15.00",
+      "valor_frete": "89.00",
+      "status": "postado",
+      "previsao_entrega": "2026-12-05",
+      "criado_em": "2026-11-12T10:00:00-03:00",
+      "cliente": 2,
+      "motorista": 1,
+      "rota": 1,
+      "veiculo": 1
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 3,
+    "fields": {
+      "codigo_rastreio": "TR20260003BR",
+      "destinatario": "Clínica Vida",
+      "cidade_destino": "Imperatriz",
+      "peso_kg": "8.75",
+      "valor_frete": "120.00",
+      "status": "postado",
+      "previsao_entrega": "2027-01-25",
+      "criado_em": "2026-11-13T10:00:00-03:00",
+      "cliente": 3,
+      "motorista": null,
+      "rota": 2,
+      "veiculo": null
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 4,
+    "fields": {
+      "codigo_rastreio": "TR20260004BR",
+      "destinatario": "Loja Central",
+      "cidade_destino": "Belém",
+      "peso_kg": "40.00",
+      "valor_frete": "310.50",
+      "status": "postado",
+      "previsao_entrega": "2026-12-08",
+      "criado_em": "2026-11-14T10:00:00-03:00",
+      "cliente": 1,
+      "motorista": null,
+      "rota": 3,
+      "veiculo": null
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 5,
+    "fields": {
+      "codigo_rastreio": "TR20260005BR",
+      "destinatario": "Rita Gomes",
+      "cidade_destino": "Teresina",
+      "peso_kg": "1.20",
+      "valor_frete": "25.00",
+      "status": "em_transito",
+      "previsao_entrega": "2027-01-15",
+      "criado_em": "2026-11-15T10:00:00-03:00",
+      "cliente": 2,
+      "motorista": 1,
+      "rota": 1,
+      "veiculo": 1
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 6,
+    "fields": {
+      "codigo_rastreio": "TR20260006BR",
+      "destinatario": "Mercado Bom Preço",
+      "cidade_destino": "Imperatriz",
+      "peso_kg": "65.00",
+      "valor_frete": "450.00",
+      "status": "em_transito",
+      "previsao_entrega": "2026-12-10",
+      "criado_em": "2026-11-16T10:00:00-03:00",
+      "cliente": 3,
+      "motorista": 2,
+      "rota": 2,
+      "veiculo": 2
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 7,
+    "fields": {
+      "codigo_rastreio": "TR20260007BR",
+      "destinatario": "Pedro Henrique",
+      "cidade_destino": "Belém",
+      "peso_kg": "3.40",
+      "valor_frete": "60.00",
+      "status": "em_transito",
+      "previsao_entrega": "2027-01-18",
+      "criado_em": "2026-11-17T10:00:00-03:00",
+      "cliente": 4,
+      "motorista": 3,
+      "rota": 3,
+      "veiculo": 4
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 8,
+    "fields": {
+      "codigo_rastreio": "TR20260008BR",
+      "destinatario": "Escola Saber",
+      "cidade_destino": "Fortaleza",
+      "peso_kg": "22.00",
+      "valor_frete": "140.00",
+      "status": "em_transito",
+      "previsao_entrega": "2026-12-01",
+      "criado_em": "2026-11-18T10:00:00-03:00",
+      "cliente": 5,
+      "motorista": 1,
+      "rota": 4,
+      "veiculo": 1
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 9,
+    "fields": {
+      "codigo_rastreio": "TR20260009BR",
+      "destinatario": "Lucas Martins",
+      "cidade_destino": "Teresina",
+      "peso_kg": "5.00",
+      "valor_frete": "45.00",
+      "status": "entregue",
+      "previsao_entrega": "2026-12-03",
+      "criado_em": "2026-11-19T10:00:00-03:00",
+      "cliente": 2,
+      "motorista": 1,
+      "rota": 1,
+      "veiculo": 1
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 10,
+    "fields": {
+      "codigo_rastreio": "TR20260010BR",
+      "destinatario": "Hospital São José",
+      "cidade_destino": "Imperatriz",
+      "peso_kg": "90.00",
+      "valor_frete": "600.00",
+      "status": "entregue",
+      "previsao_entrega": "2026-12-06",
+      "criado_em": "2026-11-20T10:00:00-03:00",
+      "cliente": 3,
+      "motorista": 2,
+      "rota": 2,
+      "veiculo": 2
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 11,
+    "fields": {
+      "codigo_rastreio": "TR20260011BR",
+      "destinatario": "Bruna Costa",
+      "cidade_destino": "Belém",
+      "peso_kg": "0.80",
+      "valor_frete": "30.00",
+      "status": "devolvido",
+      "previsao_entrega": "2026-12-04",
+      "criado_em": "2026-11-21T10:00:00-03:00",
+      "cliente": 4,
+      "motorista": 3,
+      "rota": 3,
+      "veiculo": 3
+    }
+  },
+  {
+    "model": "transportadora.entrega",
+    "pk": 12,
+    "fields": {
+      "codigo_rastreio": "TR20260012BR",
+      "destinatario": "Oficina Motor Forte",
+      "cidade_destino": "Fortaleza",
+      "peso_kg": "12.30",
+      "valor_frete": "95.00",
+      "status": "devolvido",
+      "previsao_entrega": "2026-12-07",
+      "criado_em": "2026-11-22T10:00:00-03:00",
+      "cliente": null,
+      "motorista": null,
+      "rota": 4,
+      "veiculo": null
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 1,
+    "fields": {
+      "entrega": 5,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-15T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 2,
+    "fields": {
+      "entrega": 6,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-16T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 3,
+    "fields": {
+      "entrega": 7,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-17T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 4,
+    "fields": {
+      "entrega": 8,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-18T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 5,
+    "fields": {
+      "entrega": 9,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-19T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 6,
+    "fields": {
+      "entrega": 9,
+      "status_anterior": "em_transito",
+      "status_novo": "entregue",
+      "data_hora": "2026-11-20T16:00:00-03:00",
+      "observacao": "Recebido pelo destinatário"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 7,
+    "fields": {
+      "entrega": 10,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-20T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 8,
+    "fields": {
+      "entrega": 10,
+      "status_anterior": "em_transito",
+      "status_novo": "entregue",
+      "data_hora": "2026-11-21T16:00:00-03:00",
+      "observacao": "Recebido pelo destinatário"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 9,
+    "fields": {
+      "entrega": 11,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-21T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 10,
+    "fields": {
+      "entrega": 11,
+      "status_anterior": "em_transito",
+      "status_novo": "devolvido",
+      "data_hora": "2026-11-22T16:00:00-03:00",
+      "observacao": "Destinatário ausente após 3 tentativas"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 11,
+    "fields": {
+      "entrega": 12,
+      "status_anterior": "postado",
+      "status_novo": "em_transito",
+      "data_hora": "2026-11-22T15:00:00-03:00",
+      "observacao": "Saiu para a rota"
+    }
+  },
+  {
+    "model": "transportadora.historicostatus",
+    "pk": 12,
+    "fields": {
+      "entrega": 12,
+      "status_anterior": "em_transito",
+      "status_novo": "devolvido",
+      "data_hora": "2026-11-23T16:00:00-03:00",
+      "observacao": "Destinatário ausente após 3 tentativas"
+    }
+  }
+]
