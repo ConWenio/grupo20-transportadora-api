@@ -16,7 +16,7 @@ As versões exatas estão em [`requirements.txt`](requirements.txt).
 
 ```bash
 # 1. Clonar o repositório e entrar na pasta
-git clone <url-do-repositorio>
+git clone <https://github.com/ConWenio/grupo20-transportadora-api>
 cd grupo20-transportadora-api
 
 # 2. Criar o arquivo de ambiente a partir do exemplo e trocar os placeholders
