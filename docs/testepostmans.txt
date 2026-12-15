@@ -1,5 +1,5 @@
 grupo20-transportadora-api — Testes e Códigos HTTP (/api/entregas/)
-Documento de referência com os exemplos de requisição, resposta e códigos de status HTTP validados no Postman para o recurso /api/entregas/ em http://127.0.0.1:8000/.
+Documento de referência com os exemplos de requisição, resposta e códigos de status HTTP validados no Postman para o recurso /api/entregas/ em http://127.0.0.1:8000/api/entregas/.
 
 1. Exemplos de Requisição e Resposta
 
