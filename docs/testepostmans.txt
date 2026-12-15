@@ -121,3 +121,4 @@ POST | /api/entregas/1/ | POST em ID específico | 405 Method Not Allowed
 - Manter apenas um objeto JSON válido por requisição em Body -> raw -> JSON para evitar erro de Extra data.
 - Usar /api/entregas/ para GET (listar) e POST (criar), e /api/entregas/<id>/ para GET (detalhe), PATCH, PUT e DELETE.
 - Evitar caracteres extras ou colchetes soltos na URL.
+Observacao: cenarios validados no endpoint /api/entregas/.
