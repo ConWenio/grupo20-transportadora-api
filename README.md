@@ -403,3 +403,25 @@ Os testes ficam em `transportadora/tests.py` e cobrem:
 ## Entrega 2:
 ### Conexão Dbeaver com Mysql
 ![conexao_dbeaver](docs/conexao_dbeaver.png)
+### Novos Endpoints e Filtros por Relacionamento (Entrega 2)
+
+Além de `/api/entregas/`, a API disponibiliza CRUD completo para as demais entidades:
+
+| Rota | Métodos | Descrição |
+| :--- | :--- | :--- |
+| `/api/clientes/` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Cadastro e gestão de clientes (`409 Conflict` ao excluir cliente com entregas) |
+| `/api/motoristas/` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Cadastro e gestão de motoristas (`?ativo=`, `?categoria_cnh=`) |
+| `/api/rotas/` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Cadastro e gestão de rotas (`409 Conflict` ao excluir rota com entregas) |
+| `/api/veiculos/` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Cadastro e gestão de veículos (`?placa=`, `?marca=`) |
+| `/api/historico-status/` | `GET` | Consulta somente leitura do histórico de transições (`?entrega=`) |
+
+* **Filtros por FK em `/api/entregas/` e `/api/entregas/resumo/`:** `?cliente=`, `?motorista=`, `?rota=` e `?veiculo=`.
+
+---
+
+## Roteiro da Apresentação
+
+1. **Infraestrutura e Modelagem (Wênio):** Docker Compose com MySQL 8.0 (`utf8mb4`), isolamento de credenciais no `.env` e modelagem relacional com `PROTECT`, `SET_NULL` e `CASCADE`.
+2. **API REST, Regras de Negócio e Admin (Luis):** ViewSets e Serializers, validação de FKs, filtros por relacionamento, bloqueio `409 Conflict` (`ProtectedError`), máquina de estados em `/atualizar_status/`, agregação com `annotate` + `Count` em `/resumo/` e configuração completa do `/admin/`.
+3. **Documentação e Banco (Clécio):** Instalação via README, diagrama ER em Mermaid, integridade referencial e visualização das tabelas no DBeaver.
+4. **Qualidade e Testes (Ludmilla):** Cobertura de testes automatizados, validação dos status codes (`200`, `201`, `204`, `400`, `404`, `405`, `409`) e coleção do Postman.
