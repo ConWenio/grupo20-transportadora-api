@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import Avg, Count, Q, Sum
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from rest_framework import status as http_status
 from rest_framework import viewsets
@@ -7,9 +8,16 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Entrega, HistoricoStatus
+from .models import Cliente, Entrega, HistoricoStatus, Motorista, Rota, Veiculo
 from .regras import STATUS_FINALIZADOS, TRANSICOES_PERMITIDAS, esta_finalizada, transicao_valida
-from .serializers import EntregaSerializer
+from .serializers import (
+    ClienteSerializer,
+    EntregaSerializer,
+    HistoricoStatusSerializer,
+    MotoristaSerializer,
+    RotaSerializer,
+    VeiculoSerializer,
+)
 
 
 def filtrar_entregas(query_params):
@@ -26,6 +34,105 @@ def filtrar_entregas(query_params):
     return queryset
 
 
+class ClienteViewSet(viewsets.ModelViewSet):
+    serializer_class = ClienteSerializer
+
+    def get_queryset(self):
+        queryset = Cliente.objects.all()
+        cidade = self.request.query_params.get('cidade')
+        if cidade:
+            queryset = queryset.filter(cidade__icontains=cidade)
+        return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        cliente = self.get_object()
+        try:
+            self.perform_destroy(cliente)
+        except ProtectedError:
+            return Response(
+                {
+                    'detail': 'Não é possível excluir este cliente porque existem entregas vinculadas a ele.'
+                },
+                status=http_status.HTTP_409_CONFLICT,
+            )
+        return Response(status=http_status.HTTP_204_NO_CONTENT)
+
+
+class MotoristaViewSet(viewsets.ModelViewSet):
+    serializer_class = MotoristaSerializer
+
+    def get_queryset(self):
+        queryset = Motorista.objects.all()
+        ativo = self.request.query_params.get('ativo')
+        categoria_cnh = self.request.query_params.get('categoria_cnh')
+
+        if ativo is not None:
+            if ativo.lower() in ('true', '1'):
+                queryset = queryset.filter(ativo=True)
+            elif ativo.lower() in ('false', '0'):
+                queryset = queryset.filter(ativo=False)
+        if categoria_cnh:
+            queryset = queryset.filter(categoria_cnh=categoria_cnh.upper())
+
+        return queryset
+
+
+class RotaViewSet(viewsets.ModelViewSet):
+    serializer_class = RotaSerializer
+
+    def get_queryset(self):
+        queryset = Rota.objects.all()
+        cidade_origem = self.request.query_params.get('cidade_origem')
+        cidade_destino = self.request.query_params.get('cidade_destino')
+
+        if cidade_origem:
+            queryset = queryset.filter(cidade_origem__icontains=cidade_origem)
+        if cidade_destino:
+            queryset = queryset.filter(cidade_destino__icontains=cidade_destino)
+
+        return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        rota = self.get_object()
+        try:
+            self.perform_destroy(rota)
+        except ProtectedError:
+            return Response(
+                {
+                    'detail': 'Não é possível excluir esta rota porque existem entregas vinculadas a ela.'
+                },
+                status=http_status.HTTP_409_CONFLICT,
+            )
+        return Response(status=http_status.HTTP_204_NO_CONTENT)
+
+
+class VeiculoViewSet(viewsets.ModelViewSet):
+    serializer_class = VeiculoSerializer
+
+    def get_queryset(self):
+        queryset = Veiculo.objects.all()
+        placa = self.request.query_params.get('placa')
+        marca = self.request.query_params.get('marca')
+
+        if placa:
+            queryset = queryset.filter(placa__icontains=placa)
+        if marca:
+            queryset = queryset.filter(marca__icontains=marca)
+
+        return queryset
+
+
+class HistoricoStatusViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = HistoricoStatusSerializer
+
+    def get_queryset(self):
+        queryset = HistoricoStatus.objects.select_related('entrega').all()
+        entrega_id = self.request.query_params.get('entrega')
+        if entrega_id:
+            queryset = queryset.filter(entrega_id=entrega_id)
+        return queryset
+
+
 class EntregaViewSet(viewsets.ModelViewSet):
     serializer_class = EntregaSerializer
 
@@ -35,7 +142,7 @@ class EntregaViewSet(viewsets.ModelViewSet):
     # POST /api/entregas/{id}/atualizar_status/
     @action(detail=True, methods=['post'])
     def atualizar_status(self, request, pk=None):
-        #muda o status de uma entrega respeitando o fluxo definido em regras.py.
+        # muda o status de uma entrega respeitando o fluxo definido em regras.py.
 
         entrega = self.get_object()
         novo_status = request.data.get('status')
