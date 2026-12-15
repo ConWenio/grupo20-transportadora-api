@@ -1,0 +1,124 @@
+grupo20-transportadora-api — Testes e Códigos HTTP (/api/entregas/)
+Documento de referência com os exemplos de requisição, resposta e códigos de status HTTP validados no Postman para o recurso /api/entregas/ em http://127.0.0.1:8000/.
+
+1. Exemplos de Requisição e Resposta
+
+1.1 Listar entregas — GET /api/entregas/ (200 OK)
+Retorna a lista de entregas cadastradas.
+
+Resposta esperada (200 OK):
+[
+  {
+    "id": 1,
+    "codigo_rastreio": "TRK-2026-001",
+    "destinatario": "Ludmilla Rabelo",
+    "cidade_destino": "São Luís",
+    "peso_kg": "12.50",
+    "valor_frete": "85.00",
+    "status": "postado",
+    "previsao_entrega": "2026-12-20",
+    "criado_em": "2026-12-14T22:33:39.917879-03:00"
+  }
+]
+
+1.2 Criar entrega — POST /api/entregas/ (201 Created)
+Requisição:
+{
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Ludmilla Rabelo",
+  "cidade_destino": "São Luís",
+  "peso_kg": 12.5,
+  "valor_frete": 85.00,
+  "previsao_entrega": "2026-12-20"
+}
+
+Resposta esperada (201 Created):
+{
+  "id": 1,
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Ludmilla Rabelo",
+  "cidade_destino": "São Luís",
+  "peso_kg": "12.50",
+  "valor_frete": "85.00",
+  "status": "postado",
+  "previsao_entrega": "2026-12-20",
+  "criado_em": "2026-12-14T22:33:39.917879-03:00"
+}
+
+1.3 Atualizar parcialmente — PATCH /api/entregas/1/ (200 OK)
+Requisição:
+{
+  "cidade_destino": "Barreirinhas"
+}
+
+Resposta esperada (200 OK):
+{
+  "id": 1,
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Ludmilla Rabelo",
+  "cidade_destino": "Barreirinhas",
+  "peso_kg": "12.50",
+  "valor_frete": "85.00",
+  "status": "postado",
+  "previsao_entrega": "2026-12-20",
+  "criado_em": "2026-12-14T22:33:39.917879-03:00"
+}
+
+1.4 Atualizar completamente — PUT /api/entregas/1/ (200 OK)
+Requisição:
+{
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Ludmilla Rabelo",
+  "cidade_destino": "São Luís",
+  "peso_kg": 12.5,
+  "valor_frete": 85.00,
+  "previsao_entrega": "2026-12-20"
+}
+
+Resposta esperada (200 OK):
+{
+  "id": 1,
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Ludmilla Rabelo",
+  "cidade_destino": "São Luís",
+  "peso_kg": "12.50",
+  "valor_frete": "85.00",
+  "status": "postado",
+  "previsao_entrega": "2026-12-20",
+  "criado_em": "2026-12-14T22:33:39.917879-03:00"
+}
+
+1.5 Excluir entrega por ID — DELETE /api/entregas/2/ (204 No Content / 200 OK)
+Remove o registro correspondente ao ID informado (sem necessidade de Body).
+
+1.6 Cenários de erro e validação (400, 404, 405)
+400 Bad Request (corpo vazio ou dados incompletos): bloqueia a criação e retorna erro nos campos obrigatórios.
+400 Bad Request (codigo_rastreio duplicado ou peso_kg inválido):
+{
+  "codigo_rastreio": "TRK-2026-001",
+  "destinatario": "Teste Duplicado",
+  "cidade_destino": "São Luís",
+  "peso_kg": "nao-e-numero",
+  "valor_frete": 50.00,
+  "previsao_entrega": "2026-12-25"
+}
+404 Not Found: GET /api/entregas/999999/ (ID inexistente).
+405 Method Not Allowed: DELETE /api/entregas/ (na coleção) ou POST /api/entregas/1/ (em ID específico).
+
+2. Resumo dos Códigos HTTP Testados
+Método | Rota | Cenário | Status
+GET | /api/entregas/ | Listar entregas | 200 OK
+POST | /api/entregas/ | Criar entrega válida | 201 Created
+PATCH | /api/entregas/1/ | Atualizar parcialmente | 200 OK
+PUT | /api/entregas/1/ | Atualizar completamente | 200 OK
+DELETE | /api/entregas/2/ | Excluir entrega por ID | 204 No Content / 200 OK
+POST | /api/entregas/ | Payload incompleto, duplicado ou tipo inválido | 400 Bad Request
+GET | /api/entregas/999999/ | ID inexistente | 404 Not Found
+DELETE | /api/entregas/ | DELETE na coleção | 405 Method Not Allowed
+POST | /api/entregas/1/ | POST em ID específico | 405 Method Not Allowed
+
+3. Cuidados no Postman
+- Manter apenas um objeto JSON válido por requisição em Body -> raw -> JSON para evitar erro de Extra data.
+- Usar /api/entregas/ para GET (listar) e POST (criar), e /api/entregas/<id>/ para GET (detalhe), PATCH, PUT e DELETE.
+- Evitar caracteres extras ou colchetes soltos na URL.
+Observacao: cenarios validados no endpoint /api/entregas/.
