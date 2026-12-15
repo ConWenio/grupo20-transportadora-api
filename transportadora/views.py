@@ -21,7 +21,7 @@ from .serializers import (
 
 
 def filtrar_entregas(query_params):
-    # Aplica os filtros ?status= e ?cidade_destino= (usado na listagem e no resumo).
+    # Aplica os filtros ?status=, ?cidade_destino= e por relacionamentos (FKs).
     queryset = Entrega.objects.all()
     status = query_params.get('status')
     cidade_destino = query_params.get('cidade_destino')
@@ -30,6 +30,12 @@ def filtrar_entregas(query_params):
         queryset = queryset.filter(status=status)
     if cidade_destino:
         queryset = queryset.filter(cidade_destino__icontains=cidade_destino)
+
+    campos_fk = {f.name for f in Entrega._meta.fields if f.is_relation}
+    for campo in ('cliente', 'motorista', 'rota', 'veiculo'):
+        valor_id = query_params.get(campo)
+        if valor_id and campo in campos_fk:
+            queryset = queryset.filter(**{f'{campo}_id': valor_id})
 
     return queryset
 
@@ -209,9 +215,13 @@ class EntregaResumoView(APIView):
         queryset = filtrar_entregas(request.query_params)
         hoje = timezone.localdate()
 
-        contagens_por_status = {
-            f'status_{valor}': Count('id', filter=Q(status=valor))
-            for valor, _rotulo in Entrega.STATUS_CHOICES
+        contagens_annotate = (
+            queryset.values('status')
+            .annotate(total=Count('id'))
+        )
+        mapa_status = {item['status']: item['total'] for item in contagens_annotate}
+        por_status = {
+            valor: mapa_status.get(valor, 0) for valor, _rotulo in Entrega.STATUS_CHOICES
         }
 
         dados = queryset.aggregate(
@@ -222,12 +232,8 @@ class EntregaResumoView(APIView):
                 'id',
                 filter=Q(previsao_entrega__lt=hoje) & ~Q(status__in=STATUS_FINALIZADOS),
             ),
-            **contagens_por_status,
         )
 
-        por_status = {
-            valor: dados[f'status_{valor}'] for valor, _rotulo in Entrega.STATUS_CHOICES
-        }
         soma_frete = dados['soma_valor_frete']
         media_peso = dados['media_peso_kg']
 
