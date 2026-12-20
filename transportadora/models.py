@@ -1,3 +1,4 @@
+
 from django.db import models
 
 
@@ -113,6 +114,21 @@ class Entrega(models.Model):
 
     class Meta:
         ordering = ['-criado_em']
+        indexes = [
+            models.Index(fields=['status'], name='entrega_status_idx'),
+            models.Index(fields=['previsao_entrega'], name='entrega_previsao_idx'),
+            models.Index(fields=['status', 'previsao_entrega'], name='entrega_status_prev_idx'),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(peso_kg__gt=0),
+                name='entrega_peso_positivo',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(valor_frete__gte=0),
+                name='entrega_frete_nao_negativo',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.codigo_rastreio} - {self.destinatario} ({self.status})'
