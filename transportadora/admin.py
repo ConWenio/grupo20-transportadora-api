@@ -3,6 +3,17 @@ from django.contrib import admin
 from .models import Cliente, Entrega, HistoricoStatus, Motorista, Rota, Veiculo
 
 
+class HistoricoStatusInline(admin.TabularInline):
+    model = HistoricoStatus
+    extra = 0
+    fields = ('status_anterior', 'status_novo', 'data_hora', 'observacao')
+    readonly_fields = ('status_anterior', 'status_novo', 'data_hora', 'observacao')
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Entrega)
 class EntregaAdmin(admin.ModelAdmin):
     list_display = (
@@ -19,6 +30,7 @@ class EntregaAdmin(admin.ModelAdmin):
     )
     list_filter = ('status', 'cidade_destino', 'previsao_entrega')
     search_fields = ('codigo_rastreio', 'destinatario', 'cidade_destino')
+    inlines = (HistoricoStatusInline,)
 
 
 @admin.register(Cliente)
